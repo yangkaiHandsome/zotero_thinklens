@@ -64,6 +64,26 @@ describe("text extraction during reader startup", () => {
     }
   });
 
+  it("waits for selectable text when the document API returns empty content", async () => {
+    vi.useFakeTimers();
+    try {
+      const layer = { textContent: "" };
+      const getPage = vi.fn(async () => ({ getTextContent: async () => ({ items: [] }) }));
+      const reader = { _iframeWindow: {
+        PDFViewerApplication: { pdfDocument: { getPage } },
+        document: { querySelector: () => layer },
+      } };
+      const result = extractPageTextFromZoteroReader(reader, 1);
+      await vi.advanceTimersByTimeAsync(800);
+      layer.textContent = "Rendered after the document loaded";
+      await vi.advanceTimersByTimeAsync(100);
+      expect(await result).toBe(layer.textContent);
+      expect(getPage).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("stops waiting on cancellation and times out if a document never loads", async () => {
     vi.useFakeTimers();
     try {

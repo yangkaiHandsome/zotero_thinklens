@@ -55,23 +55,34 @@ export async function extractPageTextFromZoteroReader(
   signal?: AbortSignal,
 ): Promise<string | null> {
   if (!reader || signal?.aborted) return null;
-  // Reader.open() can resolve before PDF.js attaches its document. Re-read the
-  // window because Zotero also replaces the inner iframe while opening a PDF.
-  try {
-    for (let attempt = 0; attempt < 80; attempt++) {
+  // PDF.js can expose the document before Zotero has built its selectable
+  // text layer. Try the API once per document, then wait for the requested page.
+  let triedDocument: unknown;
+  for (let attempt = 0; attempt <= 80; attempt++) {
+    if (signal?.aborted) return null;
+    try {
       const win = viewerWindow(reader);
-      if (win?.PDFViewerApplication?.pdfDocument ||
-          win?.document?.querySelector?.(`.page[data-page-number="${pageNumber}"] .textLayer`)?.textContent?.trim()) {
-        break;
+      const pdf = win?.PDFViewerApplication?.pdfDocument;
+      if (pdf && pdf !== triedDocument) {
+        triedDocument = pdf;
+        const text = await readPdfPageText(pdf, pageNumber);
+        if (signal?.aborted) return null;
+        if (text) return text;
       }
-      await new Promise<void>(resolve => setTimeout(resolve, 100));
-      if (signal?.aborted) return null;
+      const page = win?.document?.querySelector?.(`.page[data-page-number="${pageNumber}"] .textLayer`);
+      const domText = page?.textContent?.trim();
+      if (domText) return domText;
+      if (win?.closed) return null;
+    } catch (err) {
+      if (attempt === 0) logger.debug("PDF reader is not ready", err);
     }
-    const iframeWin = viewerWindow(reader);
-    const pdfViewerApp = iframeWin?.PDFViewerApplication;
+    if (attempt < 80) await new Promise<void>(resolve => setTimeout(resolve, 100));
+  }
+  return null;
+}
 
-    // 1. Preferred: PDF.js document getPage().getTextContent()
-    const pdfDoc = pdfViewerApp?.pdfDocument;
+async function readPdfPageText(pdfDoc: any, pageNumber: number): Promise<string | null> {
+  try {
     if (pdfDoc && typeof pdfDoc.getPage === "function") {
       const page = await pdfDoc.getPage(pageNumber);
       const textContent = await page.getTextContent?.();
@@ -104,17 +115,6 @@ export async function extractPageTextFromZoteroReader(
     logger.debug("PDF.js text API unavailable", err);
   }
 
-  try {
-    const iframeWin = viewerWindow(reader);
-    // 2. Fallback: read rendered PDF.js textLayer DOM for the requested page
-    const doc: Document | undefined =
-      iframeWin?.document || reader?._iframeWindow?.document;
-    const pageEl = doc?.querySelector?.(`.page[data-page-number="${pageNumber}"] .textLayer`);
-    const domText = pageEl?.textContent?.trim();
-    if (domText) return domText;
-  } catch (err) {
-    logger.debug("extractPageTextFromZoteroReader fallback failed", err);
-  }
   return null;
 }
 
