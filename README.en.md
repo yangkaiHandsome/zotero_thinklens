@@ -4,6 +4,10 @@ Read a PDF alongside its translation, translate or explain selected passages, an
 
 [中文版](README.md) · [Privacy details in Chinese](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
+![ThinkLens for Zotero](docs/images/reader.png)
+
+Zotero 10.0.11 with a sample paper and a scripted translation from a local test service.
+
 ## Installation
 
 [Download the latest XPI](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi) or choose a version from [Releases](https://github.com/yangkaiHandsome/zotero_thinklens/releases). Drag the XPI into **Tools → Plugins** in Zotero. Open **Settings → ThinkLens** to authorize a device in your browser or enter a personal access token.

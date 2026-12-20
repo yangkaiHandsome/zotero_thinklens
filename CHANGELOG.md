@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 (2026-12-20)
+
+- Wait for the PDF reader to finish loading before extracting text. This prevents a newly opened PDF from being mistaken for a scanned page.
+- Allow cancellation while waiting for the document and clarify the retry message.
+
 ## 1.0.0 (2026-12-20)
 
 Tested on macOS. The manifest allows Zotero 7.0–10.0.x. Windows, Linux and individual major versions have not all been verified.

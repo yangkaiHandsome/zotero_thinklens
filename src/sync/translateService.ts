@@ -304,11 +304,11 @@ async function runStatelessTextTranslation(params: {
 
   throwIfAborted(params.signal);
   emit({ stage: "extracting-text", mode: "text" });
-  const pageText = await extractPageTextFromZoteroReader(params.reader, params.pageNumber);
+  const pageText = await extractPageTextFromZoteroReader(params.reader, params.pageNumber, params.signal);
   throwIfAborted(params.signal);
   if (!pageText || !pageText.trim()) {
     throw new ThinkLensError(
-      "未能从当前页提取到可选中文字（可能为扫描图片页），暂不支持直接翻译。",
+      "未能提取当前页文字。请等页面加载完成后重试；扫描件可尝试原版式翻译。",
       { code: "SCANNED_PDF_UNSUPPORTED" },
     );
   }

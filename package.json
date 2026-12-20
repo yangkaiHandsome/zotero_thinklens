@@ -1,6 +1,6 @@
 {
   "name": "zotero-thinklens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "ThinkLens official Zotero plugin for AI bilingual paper reading, knowledge cards, and note sync",
   "private": true,
   "license": "MIT",

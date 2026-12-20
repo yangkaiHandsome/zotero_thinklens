@@ -52,8 +52,21 @@ function viewerWindow(reader: any) {
 export async function extractPageTextFromZoteroReader(
   reader: any,
   pageNumber: number,
+  signal?: AbortSignal,
 ): Promise<string | null> {
+  if (!reader || signal?.aborted) return null;
+  // Reader.open() can resolve before PDF.js attaches its document. Re-read the
+  // window because Zotero also replaces the inner iframe while opening a PDF.
   try {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const win = viewerWindow(reader);
+      if (win?.PDFViewerApplication?.pdfDocument ||
+          win?.document?.querySelector?.(`.page[data-page-number="${pageNumber}"] .textLayer`)?.textContent?.trim()) {
+        break;
+      }
+      await new Promise<void>(resolve => setTimeout(resolve, 100));
+      if (signal?.aborted) return null;
+    }
     const iframeWin = viewerWindow(reader);
     const pdfViewerApp = iframeWin?.PDFViewerApplication;
 

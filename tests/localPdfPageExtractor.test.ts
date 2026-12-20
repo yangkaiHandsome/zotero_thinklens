@@ -1,7 +1,8 @@
 import { PDFDocument } from "pdf-lib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   getActiveReaderCurrentPage,
+  extractPageTextFromZoteroReader,
   sliceSinglePdfPage,
 } from "../src/sync/localPdfPageExtractor";
 
@@ -39,5 +40,44 @@ describe("localPdfPageExtractor", () => {
     expect(getActiveReaderCurrentPage({ _state: { pageIndex: 2 } })).toBe(3);
     expect(getActiveReaderCurrentPage({ _iframeWindow: { PDFViewerApplication: { page: 7 } } })).toBe(7);
     expect(getActiveReaderCurrentPage(null)).toBe(1);
+  });
+});
+
+describe("text extraction during reader startup", () => {
+  it("waits for the inner PDF window while retaining the requested page", async () => {
+    vi.useFakeTimers();
+    try {
+      const reader: any = { _iframeWindow: {} };
+      const result = extractPageTextFromZoteroReader(reader, 2);
+      const getPage = vi.fn(async () => ({
+        getTextContent: async () => ({ items: [{ str: "Second page" }] }),
+      }));
+      await vi.advanceTimersByTimeAsync(300);
+      reader._internalReader = { _primaryView: { _iframeWindow: {
+        PDFViewerApplication: { pdfDocument: { getPage } },
+      } } };
+      await vi.advanceTimersByTimeAsync(100);
+      expect(await result).toBe("Second page");
+      expect(getPage).toHaveBeenCalledWith(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops waiting on cancellation and times out if a document never loads", async () => {
+    vi.useFakeTimers();
+    try {
+      const controller = new AbortController();
+      const result = extractPageTextFromZoteroReader({}, 1, controller.signal);
+      controller.abort();
+      await vi.advanceTimersByTimeAsync(100);
+      expect(await result).toBeNull();
+      const missing = extractPageTextFromZoteroReader({}, 1);
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(await missing).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

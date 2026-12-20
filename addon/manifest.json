@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "ThinkLens for Zotero",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "在 Zotero 阅读器中按页对照翻译、划词解释，连接 ThinkLens 精读论文并同步知识卡片与批注。",
   "author": "ThinkLens",
   "homepage_url": "https://www.thinklens.cn",

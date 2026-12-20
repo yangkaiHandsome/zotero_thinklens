@@ -4,6 +4,10 @@
 
 [English](README.en.md) · [数据与隐私](PRIVACY.md) · [更新记录](CHANGELOG.md) · [发布清单](docs/RELEASE_CHECKLIST.md)
 
+![ThinkLens for Zotero](docs/images/reader.png)
+
+Zotero 10.0.11 实机截图。示例论文和译文来自本地测试环境。
+
 ## 安装与连接
 
 1. [下载最新安装包](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi)，或在 [GitHub Releases](https://github.com/yangkaiHandsome/zotero_thinklens/releases) 选择历史版本。清单允许 Zotero 7.0 至 10.0.x，实际测试范围见发布说明。
