@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          test "$(gh repo view --json visibility --jq .visibility)" = PUBLIC
+          test "$(gh api "repos/$GH_REPO" --jq .visibility)" = public
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "$GITHUB_REF_NAME" --repo "$GH_REPO" --verify-tag --generate-notes \
             "dist/zotero-thinklens-$version.xpi" dist/zotero-thinklens.xpi dist/update.json
