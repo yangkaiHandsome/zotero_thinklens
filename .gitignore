@@ -1,0 +1,23 @@
+node_modules/
+build/
+dist/
+*.xpi
+.DS_Store
+coverage/
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.log
+*.sqlite*
+*.pdf
+*.zip
+/update.json
+
+# Local design notes include private backend implementation details.
+/docs/API_CONTRACT.md
+/docs/DEVELOPMENT_PLAN.md
+/docs/FEASIBILITY_REVIEW.md

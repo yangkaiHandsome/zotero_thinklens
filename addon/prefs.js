@@ -1,0 +1,13 @@
+pref("extensions.thinklens.serverUrl", "https://thinklens.cn");
+pref("extensions.thinklens.translationViewMode", "layout");
+pref("extensions.thinklens.translationStyle", "academic");
+pref("extensions.thinklens.translationTargetLanguage", "zh-CN");
+pref("extensions.thinklens.defaultOpenView", "reader");
+pref("extensions.thinklens.folderMappingMode", "auto");
+pref("extensions.thinklens.pullKnowledgeCards", true);
+pref("extensions.thinklens.pullAnnotations", true);
+pref("extensions.thinklens.noteTag", "ThinkLens");
+pref("extensions.thinklens.syncReadingStatusTags", false);
+pref("extensions.thinklens.shortcutOpen", "Accel+Shift+T");
+pref("extensions.thinklens.localCallbackPort", 23119);
+pref("extensions.thinklens.cachedUserJson", "");

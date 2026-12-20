@@ -1,0 +1,24 @@
+# ThinkLens for Zotero
+
+Read a PDF alongside its translation, translate or explain selected passages, and bring ThinkLens knowledge cards and annotations back into Zotero as child notes.
+
+[中文版](README.md) · [Privacy details in Chinese](PRIVACY.md) · [Changelog](CHANGELOG.md)
+
+## Installation
+
+[Download the latest XPI](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi) or choose a version from [Releases](https://github.com/yangkaiHandsome/zotero_thinklens/releases). Drag the XPI into **Tools → Plugins** in Zotero. Open **Settings → ThinkLens** to authorize a device in your browser or enter a personal access token.
+
+The manifest accepts Zotero 7.0 through 10.0.x. Consult the release notes for tested versions. Some controls are currently in Chinese.
+
+## Reading and privacy
+
+- Open a PDF and use the ThinkLens panel. Layout mode sends a single extracted PDF page. Text mode sends that page’s text and can be used as a fallback. Selected-text actions send the selection and any available context. Translation requests include a file fingerprint.
+- Right-click a paper to send it to ThinkLens Web for in-depth reading. This can upload the entire PDF, bibliographic metadata and collection paths. Pulling notes into a shared library may make them visible to group members.
+- Translation results are cached locally. Clear the cache and disconnect in settings. Removing the plugin does not remove cloud projects or imported notes.
+- Online features require a [ThinkLens account](https://thinklens.cn) and are subject to plan limits and possible charges. Check the service’s privacy terms before submitting sensitive material.
+
+## Development
+
+With Node.js 22, npm, zip and unzip installed, run `npm ci` followed by `npm run verify`. Find the verified XPI and update manifest in `dist/`. The [MIT license](LICENSE) covers the client. Third-party notices ship in the XPI.
+
+For private reports use the contact form on the [ThinkLens website](https://www.thinklens.cn). Keep credentials and unpublished papers out of public issues.

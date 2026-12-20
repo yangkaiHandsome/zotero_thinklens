@@ -1,0 +1,42 @@
+# ThinkLens for Zotero
+
+在 Zotero 阅读器里按页对照翻译 PDF、解释选文。需要深入阅读时，可以把单篇论文发送到 ThinkLens，再把知识卡片和批注拉回 Zotero。
+
+[English](README.en.md) · [数据与隐私](PRIVACY.md) · [更新记录](CHANGELOG.md) · [发布清单](docs/RELEASE_CHECKLIST.md)
+
+## 安装与连接
+
+1. [下载最新安装包](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi)，或在 [GitHub Releases](https://github.com/yangkaiHandsome/zotero_thinklens/releases) 选择历史版本。清单允许 Zotero 7.0 至 10.0.x，实际测试范围见发布说明。
+2. 打开 Zotero → 工具 → 插件，将 XPI 拖入窗口，或从齿轮菜单选择「从文件安装插件」。
+3. 在设置 → ThinkLens 点击「一键连接 ThinkLens」，在浏览器确认授权。也可以手动绑定个人访问令牌。
+
+插件客户端使用 MIT 许可。在线翻译、解释、精读和同步需要 ThinkLens 账号，服务受账号额度和套餐限制，具体以 [ThinkLens](https://thinklens.cn) 账号页面为准。
+
+## 如何使用
+
+| 目标 | 操作 | 数据范围 |
+| --- | --- | --- |
+| 保留图表和公式 | 打开 PDF，点击「译」或右侧 ThinkLens 面板，选原版式并点击「翻译当前页」 | 本地切出的单页 PDF，必要时可退回文本模式 |
+| 阅读纯文本 | 选择清爽文本模式再翻译 | 当前页文字 |
+| 理解某句话 | 选中文字，点击翻译或解释 | 选文和可用上下文 |
+| 在网页端精读 | 右键选中的单篇文献，选择发送到 ThinkLens 网页端 | 可上传整篇论文、书目信息和分类路径 |
+| 同步阅读成果 | 右键拉取知识卡片与批注 | 将云端内容写入 Zotero 子笔记，群组成员可能看见 |
+
+翻译通过网络完成，包含文件指纹。页面译文可在本机缓存，设置页支持清空缓存和断开连接。选中文献后按 macOS 的 `Cmd + Shift + T` 或 Windows / Linux 的 `Ctrl + Shift + T` 打开阅读器。
+
+## 本地构建
+
+使用 Node.js 22、npm、zip 和 unzip。在 Windows 上可通过 WSL 构建。
+
+```sh
+npm ci
+npm run verify
+```
+
+验证包含类型检查、代码检查、单元测试、打包和 XPI 内容校验。安装包和更新清单生成在 `dist/`。本地构建不会发布。开发时可运行 `npm run build:dev` 生成带源码映射的目录。高级设置支持可信 HTTPS 服务，本机调试可使用 `http://localhost:8000`。
+
+## 反馈
+
+请提供操作系统、Zotero 和插件版本、复现步骤。请勿公开上传原始诊断日志、访问令牌或未授权论文。隐私及安全问题请通过[官网](https://www.thinklens.cn)底部的「联系我们」或应用内客服反馈。
+
+[MIT 许可证](LICENSE) 适用于客户端代码。安装包附有依赖许可声明。

@@ -1,0 +1,146 @@
+<vbox id="thinklens-prefpane"
+      xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      onload="Zotero.ThinkLens &amp;&amp; Zotero.ThinkLens.preferencesPane &amp;&amp; Zotero.ThinkLens.preferencesPane.onLoad(window);">
+  <linkset>
+    <html:link rel="localization" href="thinklens.ftl"/>
+  </linkset>
+
+  <!-- Account Section -->
+  <groupbox class="thinklens-pref-group">
+    <label><html:h2 data-l10n-id="thinklens-pref-account-heading">ThinkLens 账号连接</html:h2></label>
+    <html:div id="thinklens-account-card" class="thinklens-account-card">
+      <html:div class="thinklens-account-header">
+        <html:div class="thinklens-account-info">
+          <html:div id="thinklens-account-name" class="thinklens-account-name">未连接 ThinkLens 账号</html:div>
+          <html:div id="thinklens-account-meta" class="thinklens-account-meta">连接后即可在 Zotero 阅读器内按页对照翻译（不上传整篇 PDF）</html:div>
+        </html:div>
+        <html:span id="thinklens-account-tier" class="thinklens-badge" hidden="true"></html:span>
+      </html:div>
+
+      <html:div id="thinklens-quota-wrap" class="thinklens-quota-wrap" hidden="true">
+        <html:div class="thinklens-quota-row">
+          <html:span>当前剩余额度</html:span>
+          <html:span id="thinklens-quota-label">--</html:span>
+        </html:div>
+        <html:div class="thinklens-quota-track">
+          <html:div id="thinklens-quota-bar" class="thinklens-quota-bar" style="width: 0%"></html:div>
+        </html:div>
+      </html:div>
+
+      <html:div id="thinklens-pairing-banner" class="thinklens-pairing-banner" hidden="true">
+        <html:div id="thinklens-pairing-text"></html:div>
+        <html:button id="thinklens-btn-cancel-pairing" type="button" class="thinklens-btn thinklens-btn-ghost">取消授权</html:button>
+      </html:div>
+
+      <html:div class="thinklens-btn-row">
+        <html:button id="thinklens-btn-connect" type="button" class="thinklens-btn thinklens-btn-primary" data-l10n-id="thinklens-pref-account-connect">一键连接 ThinkLens</html:button>
+        <html:button id="thinklens-btn-manual-toggle" type="button" class="thinklens-btn" data-l10n-id="thinklens-pref-account-manual">手动输入绑定令牌</html:button>
+        <html:button id="thinklens-btn-refresh" type="button" class="thinklens-btn" hidden="true" data-l10n-id="thinklens-pref-account-refresh">刷新状态</html:button>
+        <html:button id="thinklens-btn-upgrade" type="button" class="thinklens-btn" hidden="true" data-l10n-id="thinklens-pref-account-upgrade">升级 Plus</html:button>
+        <html:button id="thinklens-btn-disconnect" type="button" class="thinklens-btn thinklens-btn-danger" hidden="true" data-l10n-id="thinklens-pref-account-disconnect">断开连接</html:button>
+      </html:div>
+
+      <html:div id="thinklens-manual-panel" class="thinklens-manual-panel" hidden="true">
+        <html:p class="thinklens-help-text">在 ThinkLens 网页端「设置 → Zotero 插件」中生成绑定令牌（以 tl_pat_ 开头），粘贴到下方：</html:p>
+        <html:div class="thinklens-input-row">
+          <html:input id="thinklens-manual-token" type="password" placeholder="tl_pat_..." class="thinklens-input"/>
+          <html:button id="thinklens-btn-manual-submit" type="button" class="thinklens-btn thinklens-btn-primary">验证并绑定</html:button>
+        </html:div>
+      </html:div>
+
+      <html:div id="thinklens-account-feedback" class="thinklens-feedback" hidden="true"></html:div>
+    </html:div>
+  </groupbox>
+
+  <!-- Local Bilingual Translation Preferences (Primary Workflow) -->
+  <groupbox class="thinklens-pref-group">
+    <label><html:h2 data-l10n-id="thinklens-pref-translate-heading">本地对照翻译（不上传整篇 PDF）</html:h2></label>
+    <html:p class="thinklens-help-text">原版式翻译会向所选服务发送当前页 PDF，文本模式发送当前页文字，划词功能发送选文及可用上下文。翻译请求包含文件指纹。页面译文缓存在本机，可在此清除。</html:p>
+    <html:div class="thinklens-form-grid thinklens-mt-8">
+      <html:label class="thinklens-field-label" for="thinklens-pref-translation-mode-select" data-l10n-id="thinklens-pref-translation-mode">默认对照模式：</html:label>
+      <html:select id="thinklens-pref-translation-mode-select" class="thinklens-select">
+        <html:option value="layout" data-l10n-id="thinklens-pref-translation-mode-layout">原版式对照（保留图表公式，本地仅切当前页）</html:option>
+        <html:option value="text" data-l10n-id="thinklens-pref-translation-mode-text">清爽文本（发送当前页文字）</html:option>
+      </html:select>
+
+      <html:label class="thinklens-field-label" for="thinklens-pref-translation-style-select" data-l10n-id="thinklens-pref-translation-style">翻译风格：</html:label>
+      <html:select id="thinklens-pref-translation-style-select" class="thinklens-select">
+        <html:option value="academic" data-l10n-id="thinklens-pref-style-academic">学术规范</html:option>
+        <html:option value="readable" data-l10n-id="thinklens-pref-style-readable">通俗易懂</html:option>
+        <html:option value="literal" data-l10n-id="thinklens-pref-style-literal">忠实直译</html:option>
+      </html:select>
+
+      <html:label class="thinklens-field-label" for="thinklens-pref-translation-lang-select" data-l10n-id="thinklens-pref-translation-lang">目标语言：</html:label>
+      <html:select id="thinklens-pref-translation-lang-select" class="thinklens-select">
+        <html:option value="zh-CN">简体中文</html:option>
+        <html:option value="zh-TW">繁體中文</html:option>
+        <html:option value="en">English</html:option>
+        <html:option value="ja">日本語</html:option>
+        <html:option value="ko">한국어</html:option>
+      </html:select>
+    </html:div>
+    <html:div class="thinklens-btn-row thinklens-mt-8">
+      <html:button id="thinklens-btn-clear-cache" type="button" class="thinklens-btn" data-l10n-id="thinklens-pref-clear-cache">清空本地译文缓存</html:button>
+    </html:div>
+    <html:div id="thinklens-cache-feedback" class="thinklens-feedback" hidden="true"></html:div>
+  </groupbox>
+
+  <!-- Optional Opt-In Send to ThinkLens Web Preferences -->
+  <groupbox class="thinklens-pref-group">
+    <label><html:h2 data-l10n-id="thinklens-pref-send-heading">主动发送到 ThinkLens 网页端（可选）</html:h2></label>
+    <html:p class="thinklens-help-text">仅当您主动右键或点击「发送到 ThinkLens 网页端深度精读」时才会单篇上传，解锁划线批注、记笔记、导出笔记/译文、AI 多轮问答与知识卡片（已翻译不重复扣额度）。</html:p>
+    <html:div class="thinklens-form-grid thinklens-mt-8">
+      <html:label class="thinklens-field-label" for="thinklens-pref-default-view-select" data-l10n-id="thinklens-pref-default-view">网页端默认视图：</html:label>
+      <html:select id="thinklens-pref-default-view-select" class="thinklens-select">
+        <html:option value="reader" data-l10n-id="thinklens-pref-view-reader">双语阅读器 (/reader)</html:option>
+        <html:option value="workspace" data-l10n-id="thinklens-pref-view-workspace">知识工作台 (/workspace)</html:option>
+      </html:select>
+
+      <html:label class="thinklens-field-label" for="thinklens-pref-folder-mode-select" data-l10n-id="thinklens-pref-folder-mode">分类目录映射：</html:label>
+      <html:select id="thinklens-pref-folder-mode-select" class="thinklens-select">
+        <html:option value="auto" data-l10n-id="thinklens-pref-folder-auto">自动按 Zotero 分类创建 ThinkLens 文件夹</html:option>
+        <html:option value="root" data-l10n-id="thinklens-pref-folder-root">仅放入根目录</html:option>
+      </html:select>
+    </html:div>
+  </groupbox>
+
+  <!-- Pull-Back Preferences -->
+  <groupbox class="thinklens-pref-group">
+    <label><html:h2 data-l10n-id="thinklens-pref-pull-heading">知识回流（ThinkLens → Zotero）</html:h2></label>
+    <checkbox id="thinklens-pref-pull-cards-cb"
+              preference="extensions.thinklens.pullKnowledgeCards"
+              data-l10n-id="thinklens-pref-pull-cards"
+              label="拉取知识卡片子笔记"/>
+    <checkbox id="thinklens-pref-pull-annotations-cb"
+              preference="extensions.thinklens.pullAnnotations"
+              data-l10n-id="thinklens-pref-pull-annotations"
+              label="拉取阅读批注子笔记"/>
+    <html:div class="thinklens-form-grid thinklens-mt-8">
+      <html:label class="thinklens-field-label" for="thinklens-pref-note-tag-input" data-l10n-id="thinklens-pref-note-tag">同步笔记自动标签：</html:label>
+      <html:input id="thinklens-pref-note-tag-input" type="text" class="thinklens-input" placeholder="ThinkLens"/>
+    </html:div>
+    <checkbox id="thinklens-pref-sync-status-tags-cb"
+              preference="extensions.thinklens.syncReadingStatusTags"
+              data-l10n-id="thinklens-pref-sync-status-tags"
+              label="将 ThinkLens 阅读状态同步为 Zotero 标签（如 ThinkLens/已读）"/>
+  </groupbox>
+
+  <!-- Advanced Section -->
+  <groupbox class="thinklens-pref-group">
+    <label><html:h2 data-l10n-id="thinklens-pref-advanced-heading">高级设置与诊断</html:h2></label>
+    <html:div class="thinklens-form-grid">
+      <html:label class="thinklens-field-label" for="thinklens-pref-server-url-input" data-l10n-id="thinklens-pref-server-url">服务端地址：</html:label>
+      <html:div class="thinklens-input-row">
+        <html:input id="thinklens-pref-server-url-input" type="url" class="thinklens-input" placeholder="https://thinklens.cn"/>
+        <html:button id="thinklens-btn-save-server" type="button" class="thinklens-btn">应用</html:button>
+      </html:div>
+    </html:div>
+    <html:p class="thinklens-help-text">仅填写可信的 HTTPS 服务地址。HTTP 限本机调试使用。凭证按服务地址隔离。</html:p>
+    <html:div class="thinklens-btn-row thinklens-mt-8">
+      <html:button id="thinklens-btn-reconcile" type="button" class="thinklens-btn" data-l10n-id="thinklens-pref-reconcile">重建云端关联索引</html:button>
+      <html:button id="thinklens-btn-export-log" type="button" class="thinklens-btn" data-l10n-id="thinklens-pref-export-log">导出脱敏诊断日志</html:button>
+    </html:div>
+    <html:div id="thinklens-advanced-feedback" class="thinklens-feedback" hidden="true"></html:div>
+  </groupbox>
+</vbox>

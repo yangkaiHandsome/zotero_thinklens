@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "name": "ThinkLens for Zotero",
+  "version": "1.0.0",
+  "description": "在 Zotero 阅读器中按页对照翻译、划词解释，连接 ThinkLens 精读论文并同步知识卡片与批注。",
+  "author": "ThinkLens",
+  "homepage_url": "https://www.thinklens.cn",
+  "icons": {
+    "48": "content/icons/logo-48.png",
+    "96": "content/icons/logo-96.png"
+  },
+  "applications": {
+    "zotero": {
+      "id": "thinklens@thinklens.cn",
+      "update_url": "https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/update.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.0.*"
+    }
+  }
+}
