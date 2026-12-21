@@ -69,7 +69,8 @@ async function main() {
     target: ["firefox115"],
     platform: "browser",
     sourcemap: isDev ? "inline" : false,
-    minify: false,
+    minify: !isDev,
+    legalComments: "eof",
     define: {
       __THINKLENS_PLUGIN_VERSION__: JSON.stringify(version),
       __THINKLENS_ADDON_ID__: JSON.stringify(pkg.config.addonID),

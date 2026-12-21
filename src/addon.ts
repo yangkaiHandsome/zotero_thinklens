@@ -15,6 +15,7 @@ import { preferencesPane } from "./ui/preferencesPane";
 import { readerSplitView } from "./ui/readerSplitView";
 import { readerTranslator } from "./ui/readerTranslator";
 import { shortcutsController } from "./ui/shortcuts";
+import { promptConfirm } from "./utils/zoteroCompat";
 import { logger } from "./utils/logger";
 
 export interface StartupParams {
@@ -97,6 +98,7 @@ export class ThinkLensAddon {
         },
       });
       this.unsubscribeAuth = authService.subscribe(() => {
+        translationCacheStore.capture();
         readerSplitView.refreshAll();
         itemPaneSection.refreshActivePanels();
       });
@@ -106,6 +108,21 @@ export class ThinkLensAddon {
       await itemTreeColumn.register();
       itemPaneSection.register();
       await preferencesPane.register();
+
+      // Legacy pages have no owner information and cannot be migrated safely.
+      try {
+        const root = PathUtils.join(Zotero.DataDirectory.dir, "thinklens-cache");
+        if (await IOUtils.exists(root)) {
+          const old = (await IOUtils.getChildren(root)).filter(path =>
+            /^[a-f0-9]{64}$/.test(PathUtils.filename(path)));
+          if (old.length && promptConfirm("清理旧版明文译文缓存",
+            "旧版缓存未加密，新版不会读取。是否删除旧版缓存？保留原 PDF、笔记和新版缓存。取消后旧文件仍在磁盘上，下次启动会再次提醒。")) {
+            for (const path of old) await IOUtils.remove(path, { recursive: true, ignoreAbsent: true });
+          }
+        }
+      } catch {
+        logger.warn("Unable to check or remove legacy translation caches");
+      }
 
       // Attach to any already-open main windows (e.g. plugin enabled after startup)
       try {

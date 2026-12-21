@@ -33,6 +33,32 @@ describe("Reader translation", () => {
     vi.unstubAllGlobals();
   });
 
+  it("lets a guest translate a page but never a selection, and avoids a fourth upload", async () => {
+    vi.mocked(authService.isConnected).mockResolvedValue(false);
+    const prefs = new Map<string, unknown>();
+    vi.stubGlobal("Zotero", { Prefs: {
+      get: (key: string) => prefs.get(key),
+      set: (key: string, value: unknown) => prefs.set(key, value),
+    } });
+    const request = vi.spyOn(apiClient, "request").mockResolvedValue({
+      trial_remaining: 0, html: "<p>译文</p>", has_layout: false,
+      target_language: "zh-CN", style: "academic", charged_this_call: false,
+    });
+    const params = { reader: {}, attachment, mode: "layout" as const, pageNumber: 1 };
+    const third = await translateReaderPageStateless(params);
+    expect(third.entry.html).toContain("译文");
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({
+      overrideToken: expect.stringMatching(/^zt_trial_/), path: "/zotero/translate/page-layout",
+    }));
+    await expect(translateReaderPageStateless({ ...params, pageNumber: 2 }))
+      .rejects.toMatchObject({ code: "TRIAL_EXHAUSTED" });
+    await expect(translateSelectionStateless({ attachment, action: "translate", text: "example" }))
+      .rejects.toMatchObject({ status: 401 });
+    vi.mocked(translationCacheStore.get).mockResolvedValue(third.entry);
+    expect((await translateReaderPageStateless(params)).fromLocalCache).toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it("uses the PDF fingerprint for both selection actions without uploading the file", async () => {
     const request = vi.spyOn(apiClient, "request").mockResolvedValue({ text: "result" });
     const hash = await sha256Hex(bytes);

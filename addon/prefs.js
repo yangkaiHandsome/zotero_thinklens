@@ -3,7 +3,7 @@ pref("extensions.thinklens.translationViewMode", "layout");
 pref("extensions.thinklens.translationStyle", "academic");
 pref("extensions.thinklens.translationTargetLanguage", "zh-CN");
 pref("extensions.thinklens.defaultOpenView", "reader");
-pref("extensions.thinklens.folderMappingMode", "auto");
+pref("extensions.thinklens.folderMappingMode", "root");
 pref("extensions.thinklens.pullKnowledgeCards", true);
 pref("extensions.thinklens.pullAnnotations", true);
 pref("extensions.thinklens.noteTag", "ThinkLens");

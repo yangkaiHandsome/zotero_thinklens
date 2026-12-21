@@ -1,3 +1,4 @@
+import { trialHint, trialRemaining } from "../auth/pageTrial";
 import { syncApi } from "../api/syncApi";
 import { authService } from "../auth/authService";
 import { ADDON_ID, config } from "../config";
@@ -871,11 +872,11 @@ export class ItemPaneSectionController {
 
     const authSnap = authService.getSnapshot();
     const user = authSnap.connected ? authSnap.user : null;
+    const hint = doc.createElement("div");
     if (!user) {
-      const hint = doc.createElement("div");
       hint.textContent = authSnap.pairing.active
         ? formatPairingHint(authSnap.pairing.userCode)
-        : "连接 ThinkLens 账号后，即可在 Zotero 内直接按页对照翻译（不上传整篇 PDF）。";
+        : trialHint();
       hint.style.opacity = "0.8";
       container.appendChild(hint);
 
@@ -887,12 +888,10 @@ export class ItemPaneSectionController {
         row.appendChild(waitingBtn);
         row.appendChild(this.makeBtn(doc, "取消等待", () => authService.cancelPairing()));
       } else {
-        row.appendChild(this.makeBtn(doc, "连接 ThinkLens", () => this.hooks.onReconnect?.(), "primary"));
+        row.appendChild(this.makeBtn(doc, "注册 / 登录 ThinkLens", () => this.hooks.onReconnect?.(), "primary"));
       }
       row.appendChild(this.makeBtn(doc, "打开设置", () => this.hooks.onOpenSettings?.()));
       container.appendChild(row);
-      body.appendChild(container);
-      return;
     }
 
     const active = getActiveReaderForItem(item);
@@ -1118,6 +1117,11 @@ export class ItemPaneSectionController {
     };
 
     const runTranslate = async (forceRefresh: boolean) => {
+      if (!authService.getSnapshot().connected && !trialRemaining()) {
+        hint.textContent = trialHint();
+        this.hooks.onReconnect?.();
+        return;
+      }
       stopActiveTranslation();
       const targetPage = getActiveReaderCurrentPage(active.reader);
       readingPage = targetPage;
@@ -1200,13 +1204,17 @@ export class ItemPaneSectionController {
           progressView.dispose();
           if (activeProgress === progressView) activeProgress = null;
           if (activeAbort === controller) activeAbort = null;
+          if (!user && !authSnap.pairing.active) {
+            hint.textContent = trialHint();
+            if (!trialRemaining()) translateBtn.textContent = "注册 / 登录后继续翻译";
+          }
           translateBtn.disabled = false;
           refreshBtn.disabled = false;
         }
       }
     };
 
-    const translateBtn = this.makeBtn(doc, "翻译当前页", () => void runTranslate(false), "primary");
+    const translateBtn = this.makeBtn(doc, !user && !trialRemaining() ? "注册 / 登录后继续翻译" : "翻译当前页", () => void runTranslate(false), "primary");
     const refreshBtn = this.makeBtn(doc, "重译", () => void runTranslate(true));
 
     btnGroup.appendChild(translateBtn);
@@ -1403,7 +1411,7 @@ export class ItemPaneSectionController {
       hint.className = "tl-ip-lead";
       hint.textContent = authSnap.pairing.active
         ? formatPairingHint(authSnap.pairing.userCode)
-        : "连接 ThinkLens 账号后，即可在 Zotero 阅读器内按页对照翻译，无需上传整篇论文。";
+        : trialHint();
       container.appendChild(hint);
 
       const actionGroup = doc.createElement("div");
@@ -1421,8 +1429,12 @@ export class ItemPaneSectionController {
           }),
         );
       } else {
+        if (trialRemaining()) {
+          actionGroup.appendChild(this.makeBtn(doc, "开始免费试译", () => void openPdfInZoteroReader(item),
+            "primary", { block: true, icon: "split" }));
+        }
         actionGroup.appendChild(
-          this.makeBtn(doc, "连接 ThinkLens", () => this.hooks.onReconnect?.(), "primary", {
+          this.makeBtn(doc, "连接 ThinkLens", () => this.hooks.onReconnect?.(), trialRemaining() ? "default" : "primary", {
             block: true,
           }),
         );

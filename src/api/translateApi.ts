@@ -1,3 +1,4 @@
+import { withPageAccess } from "../auth/pageTrial";
 import type {
   StatelessLayoutTranslateResponse,
   StatelessSelectionResponse,
@@ -16,7 +17,8 @@ export const translateApi = {
     signal?: AbortSignal;
     onUploadProgress?: (info: UploadProgressInfo) => void;
   }): Promise<StatelessLayoutTranslateResponse> {
-    return apiClient.request<StatelessLayoutTranslateResponse>({
+    return withPageAccess((overrideToken) => apiClient.request<StatelessLayoutTranslateResponse>({
+      overrideToken,
       method: "POST",
       path: "/zotero/translate/page-layout",
       multipart: [
@@ -37,7 +39,7 @@ export const translateApi = {
       retryOn429: false,
       signal: params.signal,
       onUploadProgress: params.onUploadProgress,
-    });
+    }));
   },
 
   translatePageText(params: {
@@ -49,7 +51,8 @@ export const translateApi = {
     signal?: AbortSignal;
     onUploadProgress?: (info: UploadProgressInfo) => void;
   }): Promise<StatelessTextTranslateResponse> {
-    return apiClient.request<StatelessTextTranslateResponse>({
+    return withPageAccess((overrideToken) => apiClient.request<StatelessTextTranslateResponse>({
+      overrideToken,
       method: "POST",
       path: "/zotero/translate/page-text",
       json: {
@@ -63,7 +66,7 @@ export const translateApi = {
       retryOn429: false,
       signal: params.signal,
       onUploadProgress: params.onUploadProgress,
-    });
+    }));
   },
 
   translateOrExplainSelection(params: {

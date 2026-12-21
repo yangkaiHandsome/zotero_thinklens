@@ -12,7 +12,7 @@ declare const __THINKLENS_ADDON_ID__: string | undefined;
 export const ADDON_ID =
   typeof __THINKLENS_ADDON_ID__ !== "undefined" ? __THINKLENS_ADDON_ID__ : "thinklens@thinklens.cn";
 export const PLUGIN_VERSION =
-  typeof __THINKLENS_PLUGIN_VERSION__ !== "undefined" ? __THINKLENS_PLUGIN_VERSION__ : "1.0.1";
+  typeof __THINKLENS_PLUGIN_VERSION__ !== "undefined" ? __THINKLENS_PLUGIN_VERSION__ : "1.0.2";
 export const PREF_PREFIX = "extensions.thinklens.";
 export const DEFAULT_SERVER_ORIGIN = "https://thinklens.cn";
 export const MAX_PDF_SIZE_BYTES = 50 * 1024 * 1024;
@@ -153,8 +153,8 @@ export const config = {
   },
 
   getFolderMappingMode(): FolderMappingMode {
-    const v = String(getPref("folderMappingMode", "auto"));
-    return v === "root" ? "root" : "auto";
+    const v = String(getPref("folderMappingMode", "root"));
+    return v === "auto" ? "auto" : "root";
   },
 
   setFolderMappingMode(mode: FolderMappingMode): void {

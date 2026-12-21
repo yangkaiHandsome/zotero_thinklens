@@ -34,6 +34,10 @@ for (const name of entries) {
   assert.doesNotMatch(name, /(^|\/)\.|\.(map|pem|key|p12|log|pdf|sqlite|zip|xpi)$/i);
 }
 assert.match(read("prefs.js"), /pref\("extensions\.thinklens\.serverUrl", "https:\/\/thinklens\.cn"\)/);
+assert.match(read("prefs.js"), /folderMappingMode", "root"/);
+for (const entry of entries.filter(name => /\.(js|json|md|xhtml|ftl|txt)$/i.test(name))) {
+  assert.doesNotMatch(read(entry), /https?:\/\/(?:dev|staging|test)\.thinklens\.cn\b|tl_pat_[a-z0-9_-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY/i);
+}
 assert.match(read("THIRD_PARTY_NOTICES.txt"), /pdf-lib /);
 assert.doesNotMatch(read("content/scripts/thinklens.js"), /sourceMappingURL=|__THINKLENS_PLUGIN_VERSION__/);
 const { strict_min_version, strict_max_version } = zotero;

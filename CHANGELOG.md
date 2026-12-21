@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-21)
+
+- Try three PDF page translations without signing in, then register or sign in to continue.
+
+- Ask before duplicate checks and PDF uploads. Use a generic filename and make metadata and folder sharing optional.
+- Encrypt cached translations per service and account. Offer to remove legacy plaintext caches on startup.
+
 ## 1.0.1 (2026-12-20)
 
 - Wait for the PDF reader to finish loading before extracting text. This prevents a newly opened PDF from being mistaken for a scanned page.

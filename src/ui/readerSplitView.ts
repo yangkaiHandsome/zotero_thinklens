@@ -1,3 +1,4 @@
+import { trialRemaining, trialHint } from "../auth/pageTrial";
 import { authService } from "../auth/authService";
 import { config, PLUGIN_VERSION } from "../config";
 import { getActiveReaderCurrentPage } from "../sync/localPdfPageExtractor";
@@ -711,7 +712,6 @@ export class ReaderSplitViewController {
     let syncEnabled = true;
     let autoTranslateOnFlip = false;
     let configEpoch = 0;
-    let unconnectedShown = false;
     let lastSyncSource: "left" | "right" | null = null;
     let lastSyncAt = 0;
     let lastProgrammaticLeftTop: number | null = null;
@@ -831,7 +831,11 @@ export class ReaderSplitViewController {
     setStatusText("准备就绪");
 
     leftControls.append(modeSelect, styleSelect, langSelect, pagePill, statusText);
-    rightControls.append(translateBtn, refreshBtn, syncLabel);
+    const trialButton = uiDoc.createElement("button");
+    trialButton.type = "button";
+    trialButton.className = "tl-btn";
+    trialButton.addEventListener("click", () => this.hooks.onReconnect?.());
+    rightControls.append(trialButton, translateBtn, refreshBtn, syncLabel);
     if (autoLabel) {
       rightControls.append(autoLabel);
     }
@@ -875,11 +879,12 @@ export class ReaderSplitViewController {
 
     const updateHeaderForReadingPage = () => {
       updatePagePill();
-      if (unconnectedShown) {
-        setStatusText("未连接 ThinkLens 账号");
-        translateBtn.disabled = true;
-        refreshBtn.disabled = true;
-        return;
+      const guest = !authService.getSnapshot().connected;
+      trialButton.style.display = guest && trialRemaining() ? "" : "none";
+      translateBtn.textContent = guest && !trialRemaining() ? "3 页已用完 · 注册 / 登录" : "翻译当前页";
+      if (guest) {
+        trialButton.textContent = trialRemaining() ? `免费试译剩 ${trialRemaining} 页` : "3 页已用完 · 注册 / 登录";
+        trialButton.title = trialHint();
       }
       const activeSlot = slots.get(readingPage);
       const loading = activeSlot?.status === "loading";
@@ -961,7 +966,6 @@ export class ReaderSplitViewController {
     };
 
     const applySlotGeometry = () => {
-      if (unconnectedShown) return;
       const left = syncEnabled ? getLeftLayoutSnapshot() : null;
       const leftByPage = new Map<number, { width: number; height: number }>();
       let fallbackSize: { width: number; height: number } | null = null;
@@ -1021,7 +1025,7 @@ export class ReaderSplitViewController {
     };
 
     const syncScrollFromLeft = (force = false) => {
-      if (!syncEnabled || unconnectedShown) return;
+      if (!syncEnabled) return;
       if (!force && lastSyncSource === "right" && Date.now() - lastSyncAt < 120) return;
 
       const left = getLeftLayoutSnapshot();
@@ -1048,7 +1052,6 @@ export class ReaderSplitViewController {
     };
 
     const syncScrollFromRight = () => {
-      if (unconnectedShown) return;
       const right = getRightLayoutSnapshot();
       if (right.pages.length === 0) return;
 
@@ -1201,7 +1204,7 @@ export class ReaderSplitViewController {
       slot.entry = null;
       slot.cardEl = null;
       slot.renderedMode = null;
-      slot.statusMsg = `第 ${slot.pageNumber} 页尚未翻译（本地按页翻译，不上传整篇 PDF）`;
+      slot.statusMsg = `第 ${slot.pageNumber} 页尚未翻译（仅发送当前页和文件指纹）`;
       slot.errorMsg = "";
       slot.el.textContent = "";
       slot.el.appendChild(
@@ -1362,50 +1365,10 @@ export class ReaderSplitViewController {
       return changed;
     };
 
-    const renderUnconnectedState = () => {
-      unconnectedShown = true;
-      configEpoch += 1;
-      abortAllSlots();
-      slots.clear();
-      stage.textContent = "";
-      stage.style.gap = "";
-      stage.style.paddingTop = "";
-      stage.style.paddingBottom = "";
-      updateHeaderForReadingPage();
-
-      const card = uiDoc.createElement("div");
-      card.className = "tl-empty-card";
-      const msg = uiDoc.createElement("div");
-      msg.textContent = "连接 ThinkLens 账号后，即可在 Zotero 内 1:1 对照翻译（不上传整篇 PDF）。";
-      const row = uiDoc.createElement("div");
-      row.className = "tl-header-group";
-
-      const connectBtn = uiDoc.createElement("button");
-      connectBtn.type = "button";
-      connectBtn.className = "tl-btn tl-btn-primary";
-      connectBtn.textContent = "连接 ThinkLens";
-      connectBtn.addEventListener("click", () => this.hooks.onReconnect?.());
-
-      const settingsBtn = uiDoc.createElement("button");
-      settingsBtn.type = "button";
-      settingsBtn.className = "tl-btn";
-      settingsBtn.textContent = "打开设置";
-      settingsBtn.addEventListener("click", () => this.hooks.onOpenSettings?.());
-
-      row.append(connectBtn, settingsBtn);
-      card.append(msg, row);
-      stage.appendChild(card);
-    };
-
     const canAutoTranslateOnFlip = () =>
-      AUTO_TRANSLATE_ON_FLIP_ENABLED && autoTranslateOnFlip;
+      AUTO_TRANSLATE_ON_FLIP_ENABLED && autoTranslateOnFlip && authService.getSnapshot().connected;
 
     const loadSlotCache = async (pageNumber: number, allowAutoTranslate: boolean) => {
-      const serverOrigin = config.getServerOrigin();
-      if (!config.getCachedUser(serverOrigin)) {
-        renderUnconnectedState();
-        return;
-      }
       ensureSlots(getKnownTotalPages(pageNumber));
       const slot = slots.get(pageNumber);
       if (!slot) return;
@@ -1438,12 +1401,6 @@ export class ReaderSplitViewController {
     };
 
     const ensureWindowLoaded = async (centerPage: number, allowAutoTranslateCenter: boolean) => {
-      const serverOrigin = config.getServerOrigin();
-      if (!config.getCachedUser(serverOrigin)) {
-        renderUnconnectedState();
-        return;
-      }
-      unconnectedShown = false;
       const total = getKnownTotalPages(centerPage);
       ensureSlots(total);
       const clampedCenter = clamp(Math.max(1, centerPage), 1, total);
@@ -1459,12 +1416,11 @@ export class ReaderSplitViewController {
     };
 
     const runTranslatePage = async (pageNumber: number, forceRefresh: boolean) => {
-      const serverOrigin = config.getServerOrigin();
-      if (!config.getCachedUser(serverOrigin)) {
-        renderUnconnectedState();
+      if (!authService.getSnapshot().connected && !trialRemaining()) {
+        updateHeaderForReadingPage();
+        this.hooks.onReconnect?.();
         return;
       }
-      unconnectedShown = false;
       const targetPage = Math.max(1, pageNumber);
       ensureSlots(getKnownTotalPages(targetPage));
       const slot = slots.get(targetPage);
@@ -1523,8 +1479,8 @@ export class ReaderSplitViewController {
         const label = res.fromLocalCache
           ? `第 ${targetPage} 页 · 已命中本地缓存（0 请求）`
           : res.fellBackToText && res.fallbackNotice
-            ? `第 ${targetPage} 页 · ${res.fallbackNotice}（已缓存至本机）`
-            : `第 ${targetPage} 页翻译完成（已缓存至本机）`;
+            ? `第 ${targetPage} 页 · ${res.fallbackNotice}（已在本机缓存）`
+            : `第 ${targetPage} 页翻译完成（已在本机缓存）`;
         renderSlotEntry(slot, res.entry, label);
       } catch (err: any) {
         if (myEpoch !== configEpoch || mySeq !== slot.requestSeq) return;
@@ -1551,13 +1507,7 @@ export class ReaderSplitViewController {
     };
 
     const resetAndLoadAll = async (targetPage: number, alignFromLeft = true) => {
-      const serverOrigin = config.getServerOrigin();
       readingPage = Math.max(1, targetPage);
-      if (!config.getCachedUser(serverOrigin)) {
-        renderUnconnectedState();
-        return;
-      }
-      unconnectedShown = false;
       configEpoch += 1;
       abortAllSlots();
       slots.clear();

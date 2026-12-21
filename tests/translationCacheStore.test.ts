@@ -57,7 +57,8 @@ describe("TranslationCacheStore", () => {
 
   it("round-trips entries across memory and disk, isolates variants, and clears cleanly", async () => {
     const storage = createMemoryCacheStorage();
-    const store = new TranslationCacheStore(storage);
+    const identity = { origin: "https://example.org", userId: "user1", token: "test-only" };
+    const store = new TranslationCacheStore(storage, () => identity);
 
     const layoutEntry: CachedPageTranslation = {
       schemaVersion: 1,
@@ -95,7 +96,7 @@ describe("TranslationCacheStore", () => {
     expect(storage.readSpy).not.toHaveBeenCalled();
 
     // Fresh store instance should recover from disk and keep modes isolated
-    const coldStore = new TranslationCacheStore(storage);
+    const coldStore = new TranslationCacheStore(storage, () => identity);
     const coldLayout = await coldStore.get({
       fileSha256: "a".repeat(64),
       pageNumber: 2,
@@ -123,6 +124,29 @@ describe("TranslationCacheStore", () => {
     expect(coldText?.html).toBe("<p>清爽文本译文</p>");
     expect(wrongStyle).toBeNull();
     expect(storage.readSpy).toHaveBeenCalledTimes(3);
+
+    const saved = [...storage.files.values()].join("");
+    expect(saved).not.toContain("译文");
+    expect(saved).not.toContain("data:image");
+    expect(saved).not.toContain(identity.token);
+    const previous = coldStore.capture();
+    identity.userId = "user2";
+    expect(await coldStore.get(layoutEntry)).toBeNull();
+    await coldStore.set(layoutEntry, previous);
+    expect(await coldStore.get(layoutEntry)).toBeNull();
+    identity.userId = "user1";
+    identity.origin = "https://other.example.org";
+    expect(await coldStore.get(layoutEntry)).toBeNull();
+    identity.origin = "https://example.org";
+    identity.token = "replacement";
+    expect(await coldStore.get(layoutEntry)).toBeNull();
+    const guestStore = new TranslationCacheStore(storage, () => null);
+    const before = [...storage.files];
+    expect(await guestStore.get(layoutEntry)).toBeNull();
+    await guestStore.set(layoutEntry);
+    expect(await guestStore.get(layoutEntry)).toEqual(layoutEntry);
+    expect([...storage.files]).toEqual(before);
+    expect(await new TranslationCacheStore(storage, () => null).get(layoutEntry)).toBeNull();
 
     // clearAll wipes both memory and disk storage
     await coldStore.clearAll();

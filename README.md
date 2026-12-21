@@ -14,9 +14,10 @@ Zotero 10.0.11 实机截图。示例论文和译文来自本地测试环境。
 
 1. [下载最新安装包](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi)，或在 [GitHub Releases](https://github.com/yangkaiHandsome/zotero_thinklens/releases) 选择历史版本。清单允许 Zotero 7.0 至 10.0.x，实际测试范围见发布说明。
 2. 打开 Zotero → 工具 → 插件，将 XPI 拖入窗口，或从齿轮菜单选择「从文件安装插件」。
-3. 在设置 → ThinkLens 点击「一键连接 ThinkLens」，在浏览器确认授权。也可以手动绑定个人访问令牌。
+3. 打开 PDF，点击「译」或右侧 ThinkLens 面板中的「翻译当前页」。无需登录即可试译 3 页，原版式与清爽文本跨文献共享额度。每次成功重译也会使用 1 页，查看缓存不扣额度。试译译文只在当前会话中缓存。
+4. 试用结束后，点击「注册 / 登录」或在设置 → ThinkLens 点击「一键连接 ThinkLens」，在浏览器确认授权。也可以手动绑定个人访问令牌。
 
-插件客户端使用 MIT 许可。在线翻译、解释、精读和同步需要 ThinkLens 账号，服务受账号额度和套餐限制，具体以 [ThinkLens](https://thinklens.cn) 账号页面为准。
+插件客户端使用 MIT 许可。试用后的整页翻译以及划词、精读和同步需要 ThinkLens 账号，服务受账号额度和套餐限制，具体以 [ThinkLens](https://thinklens.cn) 账号页面为准。
 
 ## 如何在 Zotero 里翻译 PDF 和同步笔记
 

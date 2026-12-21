@@ -1,3 +1,4 @@
+import { trialHint } from "../auth/pageTrial";
 import { authService, type AuthStateSnapshot } from "../auth/authService";
 import { ADDON_ID, config, PLUGIN_VERSION } from "../config";
 import { translationCacheStore } from "../storage/translationCacheStore";
@@ -159,7 +160,7 @@ export class PreferencesPaneController {
         if (btnDisconnect) btnDisconnect.hidden = false;
       } else {
         if (nameEl) nameEl.textContent = "未连接 ThinkLens 账号";
-        if (metaEl) metaEl.textContent = `当前服务地址：${snap.serverOrigin}`;
+        if (metaEl) metaEl.textContent = `${trialHint()} 服务地址：${snap.serverOrigin}`;
         if (tierEl) tierEl.hidden = true;
         if (quotaWrap) quotaWrap.hidden = true;
         if (btnConnect) btnConnect.hidden = false;
@@ -258,7 +259,7 @@ export class PreferencesPaneController {
     btnDisconnect?.addEventListener("click", async () => {
       const ok = promptConfirm(
         "断开 ThinkLens 连接",
-        "断开后将立即吊销本机 Zotero 令牌，本地已有译文缓存与笔记不会受影响。确认断开？",
+        "断开后将尝试吊销本机令牌。旧译文缓存将无法用新令牌读取，已有笔记会保留。确认断开？",
       );
       if (!ok) return;
       await authService.disconnect();

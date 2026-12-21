@@ -63,7 +63,7 @@ function openProjectInBrowser(projectId: string, view: OpenViewMode, userId: str
   openExternalUrl(config.getWebUrl(path, userId));
 }
 
-async function resolveFolderIdForItem(item: Zotero.Item): Promise<string | null> {
+async function resolveFolderIdForItem(item: Zotero.Item, assertRecipient: () => void): Promise<string | null> {
   if (config.getFolderMappingMode() !== "auto") {
     return null;
   }
@@ -91,6 +91,10 @@ async function resolveFolderIdForItem(item: Zotero.Item): Promise<string | null>
 
   if (!chosenPath || chosenPath.length === 0) return null;
 
+  if (!promptConfirm("确认发送分类路径", `将发送「${chosenPath.join(" / ")}」并创建对应文件夹。取消则只放入根目录。`)) {
+    return null;
+  }
+  assertRecipient();
   try {
     const res = await projectApi.ensureFolder(chosenPath);
     return res.folder_id;
@@ -158,17 +162,6 @@ export async function sendSingleItemCore(
   const attachmentKey = resolved.attachment?.key || DEFAULT_ATTACHMENT_PLACEHOLDER;
   const title = getItemTitle(targetItem);
 
-  const { metadata } = extractMetadataFromZoteroItem(targetItem);
-
-  // Guard: Group Library upload confirmation
-  if (isGroupLibrary(libraryID)) {
-    const ok = promptConfirm(
-      "群组库文献上传确认",
-      `「${title}」位于 Zotero 群组库。\n\n继续将会把该 PDF 上传到您个人的 ThinkLens 账号下。是否继续？`,
-    );
-    if (!ok) throw new CancelledError();
-  }
-
   // Case A: Attachment exists in DB but file is missing on disk
   if (resolved.attachment && !resolved.filePath) {
     const reason =
@@ -186,20 +179,37 @@ export async function sendSingleItemCore(
     );
   }
 
+  const assertRecipient = () => {
+    const current = authService.getSnapshot();
+    if (current.serverOrigin !== serverOrigin || current.user?.id !== userId) {
+      throw new CancelledError("账号或服务地址已改变，请重新确认发送。");
+    }
+  };
+  const choice = promptConfirmEx(
+    isGroupLibrary(libraryID) ? "确认发送群组库文献到个人账号" : "确认发送文献",
+    `《${title}》\n目标服务：${serverOrigin}（当前账号）\n\n先发送文件指纹、大小和 Zotero 文库、条目及附件标识查重。需要新建项目时会上传完整 PDF，可能含批注和嵌入信息。\n\n精简发送使用通用文件名。附带书目信息还会发送标题、作者、年份、出处、DOI、arXiv ID、摘要和标签。分类路径另行确认。`,
+    ["精简发送", "取消", "附带书目信息"],
+  );
+  if (choice !== 0 && choice !== 2) throw new CancelledError();
+  const metadata = choice === 2 ? extractMetadataFromZoteroItem(targetItem).metadata : undefined;
+  if (metadata && (!targetItem.isRegularItem() || metadata.title === resolved.filename)) {
+    delete metadata.title;
+  }
+
   // Validate size, hash SHA-256, check duplicates, upload if needed
   const { sha256, bytes, size } = await readAndValidateLocalPdf(resolved.filePath);
 
+  assertRecipient();
   const dupRes = await projectApi.checkDuplicate({
     file_sha256: sha256,
     file_size: size,
-    doi: metadata.doi,
-    arxiv_id: metadata.arxiv_id,
-    title: metadata.title || title,
+    ...(metadata && { doi: metadata.doi, arxiv_id: metadata.arxiv_id, title: metadata.title }),
     zotero_library_key: libraryKey,
     zotero_item_key: itemKey,
     zotero_attachment_key: attachmentKey,
   });
 
+  assertRecipient();
   let allowDuplicate = false;
 
   if (dupRes.exists && dupRes.exact_match && dupRes.match) {
@@ -281,14 +291,15 @@ export async function sendSingleItemCore(
     allowDuplicate = true;
   }
 
-  const folderId = await resolveFolderIdForItem(targetItem);
+  const folderId = await resolveFolderIdForItem(targetItem, assertRecipient);
+  assertRecipient();
 
   let uploaded: ProjectOut;
   try {
     uploaded = await projectApi.uploadPdf({
-      filename: resolved.filename,
+      filename: "document.pdf",
       bytes,
-      name: metadata.title || title,
+      name: metadata?.title || "PDF 文献",
       folderId,
       allowDuplicate,
       paperMetadata: metadata,

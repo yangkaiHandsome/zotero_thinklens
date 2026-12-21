@@ -129,12 +129,7 @@ export async function translateReaderPageStateless(params: {
   onProgress?: (event: TranslationProgressEvent) => void;
 }): Promise<PageTranslationResult> {
   throwIfAborted(params.signal);
-  const connected = await authService.isConnected();
-  if (!connected) {
-    throw new AuthError("尚未连接 ThinkLens 账号，请先授权绑定后再翻译。");
-  }
-  throwIfAborted(params.signal);
-
+  const generation = translationCacheStore.capture();
   const mode = params.mode ?? config.getTranslationViewMode();
   const targetLanguage = params.targetLanguage ?? config.getTranslationTargetLanguage();
   const style = params.style ?? config.getTranslationStyle();
@@ -232,7 +227,7 @@ export async function translateReaderPageStateless(params: {
         layoutError: res.layout_error,
         cachedAt: new Date().toISOString(),
       };
-      await translationCacheStore.set(entry);
+      await translationCacheStore.set(entry, generation);
       refreshQuotaInBackground(res.charged_this_call);
       return { entry, fromLocalCache: false, fellBackToText: false };
     } catch (err) {
@@ -260,6 +255,7 @@ export async function translateReaderPageStateless(params: {
     }
     emit({ stage: "fallback-text", mode: "text", message: fallbackReason });
     const textEntry = await runStatelessTextTranslation({
+      generation,
       reader: params.reader,
       fileSha256,
       pageNumber,
@@ -278,6 +274,7 @@ export async function translateReaderPageStateless(params: {
 
   // 3. Text mode: extract current page text locally -> ZERO PyMuPDF, ZERO disk!
   const textEntry = await runStatelessTextTranslation({
+    generation,
     reader: params.reader,
     fileSha256,
     pageNumber,
@@ -290,6 +287,7 @@ export async function translateReaderPageStateless(params: {
 }
 
 async function runStatelessTextTranslation(params: {
+  generation: number;
   reader: any;
   fileSha256: string;
   pageNumber: number;
@@ -352,7 +350,7 @@ async function runStatelessTextTranslation(params: {
     html: res.html,
     cachedAt: new Date().toISOString(),
   };
-  await translationCacheStore.set(entry);
+  await translationCacheStore.set(entry, params.generation);
   refreshQuotaInBackground(res.charged_this_call);
   return entry;
 }

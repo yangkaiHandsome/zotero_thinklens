@@ -236,6 +236,7 @@ describe("ItemPaneSectionController auth refresh", () => {
   it("re-renders library and reader panes across unconnected, pairing, and connected states", () => {
     let registeredOptions: any = null;
     (globalThis as any).Zotero = {
+      Prefs: { get: () => undefined },
       ItemPaneManager: {
         registerSection(opts: any) {
           registeredOptions = opts;
@@ -289,7 +290,7 @@ describe("ItemPaneSectionController auth refresh", () => {
     registeredOptions.onRender({ doc, body: libBody, item, tabType: "library" });
     registeredOptions.onRender({ doc, body: readerBody, item, tabType: "reader" });
     expect(libBody.textContent).toContain("连接 ThinkLens");
-    expect(readerBody.textContent).toContain("连接 ThinkLens");
+    expect(readerBody.textContent).toContain("免登录试译还剩 3 页");
 
     // Pairing state shows waiting UI and cancel button
     snap.pairing = { active: true, userCode: "ABCD-1234", expiresAt: Date.now() + 60_000 };
@@ -431,6 +432,6 @@ describe("ItemPaneSectionController auth refresh", () => {
     snap.user = null;
     controller.refreshActivePanels();
     expect(libBody.textContent).toContain("开始对照翻译");
-    expect(readerBody.textContent).toContain("连接 ThinkLens");
+    expect(readerBody.textContent).toContain("免登录试译还剩 3 页");
   });
 });

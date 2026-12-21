@@ -13,7 +13,7 @@
       <html:div class="thinklens-account-header">
         <html:div class="thinklens-account-info">
           <html:div id="thinklens-account-name" class="thinklens-account-name">未连接 ThinkLens 账号</html:div>
-          <html:div id="thinklens-account-meta" class="thinklens-account-meta">连接后即可在 Zotero 阅读器内按页对照翻译（不上传整篇 PDF）</html:div>
+          <html:div id="thinklens-account-meta" class="thinklens-account-meta">免登录可试译 3 页，登录后按账号额度继续翻译</html:div>
         </html:div>
         <html:span id="thinklens-account-tier" class="thinklens-badge" hidden="true"></html:span>
       </html:div>
@@ -56,7 +56,7 @@
   <!-- Local Bilingual Translation Preferences (Primary Workflow) -->
   <groupbox class="thinklens-pref-group">
     <label><html:h2 data-l10n-id="thinklens-pref-translate-heading">本地对照翻译（不上传整篇 PDF）</html:h2></label>
-    <html:p class="thinklens-help-text">原版式翻译会向所选服务发送当前页 PDF，文本模式发送当前页文字，划词功能发送选文及可用上下文。翻译请求包含文件指纹。页面译文缓存在本机，可在此清除。</html:p>
+    <html:p class="thinklens-help-text">原版式翻译会向所选服务发送当前页 PDF，文本模式发送当前页文字，划词功能发送选文及可用上下文。翻译请求包含文件指纹。试译译文仅在当前会话内缓存。登录后的页面译文按服务和账号加密缓存在本机。重新授权后旧缓存可能无法读取。清空会删除所有账号的缓存。</html:p>
     <html:div class="thinklens-form-grid thinklens-mt-8">
       <html:label class="thinklens-field-label" for="thinklens-pref-translation-mode-select" data-l10n-id="thinklens-pref-translation-mode">默认对照模式：</html:label>
       <html:select id="thinklens-pref-translation-mode-select" class="thinklens-select">
@@ -89,7 +89,7 @@
   <!-- Optional Opt-In Send to ThinkLens Web Preferences -->
   <groupbox class="thinklens-pref-group">
     <label><html:h2 data-l10n-id="thinklens-pref-send-heading">主动发送到 ThinkLens 网页端（可选）</html:h2></label>
-    <html:p class="thinklens-help-text">仅当您主动右键或点击「发送到 ThinkLens 网页端深度精读」时才会单篇上传，解锁划线批注、记笔记、导出笔记/译文、AI 多轮问答与知识卡片（已翻译不重复扣额度）。</html:p>
+    <html:p class="thinklens-help-text">发送前可选择精简发送或附带书目信息。两种方式都可能上传完整 PDF。默认只放入根目录，启用分类映射后会另行确认路径。</html:p>
     <html:div class="thinklens-form-grid thinklens-mt-8">
       <html:label class="thinklens-field-label" for="thinklens-pref-default-view-select" data-l10n-id="thinklens-pref-default-view">网页端默认视图：</html:label>
       <html:select id="thinklens-pref-default-view-select" class="thinklens-select">
