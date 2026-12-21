@@ -1,14 +1,16 @@
-# ThinkLens for Zotero
+# ThinkLens for Zotero · PDF 翻译与双语对照阅读
 
-在 Zotero 阅读器里按页对照翻译 PDF、解释选文。需要深入阅读时，可以把单篇论文发送到 ThinkLens，再把知识卡片和批注拉回 Zotero。
+在 Zotero 阅读器里逐页对照英文论文与中文译文。想看懂一条公式附近的论述，可以保留原版式翻译当前页，也可以选中一句话，划词翻译或让 AI 解释术语。需要精读时，把单篇论文发送到 ThinkLens 网页端，再把知识卡片和批注同步为 Zotero 子笔记。
+
+[下载最新 XPI](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi) · [安装教程与文件校验](https://www.thinklens.cn/zotero) · [Zotero 中文社区插件商店](https://zotero-chinese.com/plugins/yangkaiHandsome/zotero_thinklens)
 
 [English](README.en.md) · [数据与隐私](PRIVACY.md) · [更新记录](CHANGELOG.md) · [发布清单](docs/RELEASE_CHECKLIST.md)
 
-![ThinkLens for Zotero](docs/images/reader.png)
+![Zotero 阅读器中的 PDF 原文和 ThinkLens 中文译文对照](docs/images/reader.png)
 
 Zotero 10.0.11 实机截图。示例论文和译文来自本地测试环境。
 
-## 安装与连接
+## 如何安装 Zotero 翻译插件并连接账号
 
 1. [下载最新安装包](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi)，或在 [GitHub Releases](https://github.com/yangkaiHandsome/zotero_thinklens/releases) 选择历史版本。清单允许 Zotero 7.0 至 10.0.x，实际测试范围见发布说明。
 2. 打开 Zotero → 工具 → 插件，将 XPI 拖入窗口，或从齿轮菜单选择「从文件安装插件」。
@@ -16,7 +18,7 @@ Zotero 10.0.11 实机截图。示例论文和译文来自本地测试环境。
 
 插件客户端使用 MIT 许可。在线翻译、解释、精读和同步需要 ThinkLens 账号，服务受账号额度和套餐限制，具体以 [ThinkLens](https://thinklens.cn) 账号页面为准。
 
-## 如何使用
+## 如何在 Zotero 里翻译 PDF 和同步笔记
 
 | 目标 | 操作 | 数据范围 |
 | --- | --- | --- |
@@ -40,6 +42,8 @@ npm run verify
 验证包含类型检查、代码检查、单元测试、打包和 XPI 内容校验。安装包和更新清单生成在 `dist/`。本地构建不会发布。开发时可运行 `npm run build:dev` 生成带源码映射的目录。高级设置支持可信 HTTPS 服务，本机调试可使用 `http://localhost:8000`。
 
 ## 反馈
+
+如果插件帮你读懂了论文，欢迎在 [GitHub 仓库](https://github.com/yangkaiHandsome/zotero_thinklens) 右上角点击 Star 收藏。
 
 请提供操作系统、Zotero 和插件版本、复现步骤。请勿公开上传原始诊断日志、访问令牌或未授权论文。隐私及安全问题请通过[官网](https://www.thinklens.cn)底部的「联系我们」或应用内客服反馈。
 

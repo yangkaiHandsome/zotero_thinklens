@@ -19,6 +19,7 @@
     "releaseUrl": "https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi"
   },
   "scripts": {
+    "stats": "node scripts/stats.mjs",
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
     "package": "node scripts/build.mjs --xpi && node scripts/check-package.mjs",

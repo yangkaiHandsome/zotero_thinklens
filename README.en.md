@@ -1,6 +1,8 @@
-# ThinkLens for Zotero
+# ThinkLens for Zotero · PDF translation and bilingual reading
 
-Read a PDF alongside its translation, translate or explain selected passages, and bring ThinkLens knowledge cards and annotations back into Zotero as child notes.
+Read English papers alongside a Chinese translation in the Zotero PDF reader. Translate a page while keeping figures and equations in view, or select a passage for a translation or AI explanation. Send a paper to ThinkLens Web and bring knowledge cards and annotations back as Zotero child notes.
+
+[Download the latest XPI](https://github.com/yangkaiHandsome/zotero_thinklens/releases/latest/download/zotero-thinklens.xpi) · [Installation and checksum (Chinese)](https://www.thinklens.cn/zotero) · [Zotero Chinese Community store](https://zotero-chinese.com/plugins/yangkaiHandsome/zotero_thinklens)
 
 [中文版](README.md) · [Privacy details in Chinese](PRIVACY.md) · [Changelog](CHANGELOG.md)
 
