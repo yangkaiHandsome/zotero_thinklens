@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (2026-12-22)
+
+- Update the plugin name and description to highlight PDF translation and bilingual reading. No changes to permissions or translation behavior.
+
 ## 1.0.2 (2026-12-21)
 
 - Try three PDF page translations without signing in, then register or sign in to continue.
